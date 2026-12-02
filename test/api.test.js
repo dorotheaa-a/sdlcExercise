@@ -21,8 +21,6 @@ test("public books are available", async () => {
 });
 test("owner receives their own order", async () => {
   const alice = await lab.request("/api/orders/5001", "alice");
-  // TODO(student): assert status and returned order identity.
-  // Also verify Bob can read his order and admin can read either order.
   assert.equal(alice.status, 200);
   assert.equal((await alice.json()).id, 5001);
 
@@ -44,14 +42,12 @@ test("missing and invalid identities are denied", async () => {
 });
 test("disallowed order access returns no protected record", async () => {
   const res = await lab.request("/api/orders/5002", "alice");
-  // TODO(student): assert denial status and exact generic body.
   assert.equal(res.status, 403);
   assert.deepEqual(await res.json(), {error:"forbidden"});
 });
 test("administrator policy is enforced", async () => {
   const allowed = await lab.request("/api/admin/summary", "admin");
   const denied = await lab.request("/api/admin/summary", "bob");
-  // TODO(student): assert both status codes and bodies.
   assert.equal(allowed.status, 200);
   assert.equal(denied.status, 403)
   assert.notEqual(await allowed.json(), null);
@@ -61,9 +57,7 @@ test("administrator policy is enforced", async () => {
 test("invalid search is rejected; normal search succeeds", async () => {
   const invalid = await lab.request("/api/search?q=");
   const valid = await lab.request("/api/search?q=Security");
-  // TODO(student): assert invalid and valid responses.
   assert.equal(valid.status, 200);
-  // Check missing q, repeated q, and an 81-code-point query too.
   const cases = [
     "/api/search?q=",                                // blank
     "/api/search",                                   // missing q
@@ -81,7 +75,6 @@ test("invalid search is rejected; normal search succeeds", async () => {
 
 test("unknown resource returns a controlled error", async () => {
   const res = await lab.request("/api/orders/9999", "alice");
-  // TODO(student): assert status and exact generic body.
   assert.equal(res.status, 404);
   assert.deepEqual(await res.json(), {error: "not found"});
 });
@@ -91,7 +84,6 @@ test("internal errors do not disclose implementation details", async () => {
   try {
     const res = await broken.request("/api/books");
     const text = await res.text();
-    // TODO(student): assert status and exact generic body, no internal detail.
     assert.equal(res.status, 500);
     assert.deepEqual(JSON.parse(text), {error: "internal error"});
     assert.ok(!text.includes("fixture internal detail"));
